@@ -28,7 +28,7 @@ func GetCentralBankRate() (float64, error) {
 		return 0, fmt.Errorf("ошибка обработки данных ЦБ РФ: %w", err)
 	}
 
-	// 4. Добавляем маржу банка (например, +5%)
+	// 4. Добавляем маржу банка
 	bankMargin := 5.0
 	finalRate := rate + bankMargin
 
@@ -66,7 +66,6 @@ func sendRequest(soapRequest string) ([]byte, error) {
 		return nil, err
 	}
 
-	// Установка обязательных заголовков для SOAP 1.2
 	req.Header.Set("Content-Type", "application/soap+xml; charset=utf-8")
 	req.Header.Set("SOAPAction", "http://web.cbr.ru/KeyRate")
 
@@ -76,7 +75,6 @@ func sendRequest(soapRequest string) ([]byte, error) {
 	}
 	defer resp.Body.Close()
 
-	// Чтение ответа
 	rawBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("ошибка чтения тела ответа: %v", err)
@@ -85,21 +83,17 @@ func sendRequest(soapRequest string) ([]byte, error) {
 	return rawBody, nil
 }
 
-// parseXMLResponse использует etree для поиска значения ключевой ставки в ответе
 func parseXMLResponse(rawBody []byte) (float64, error) {
 	doc := etree.NewDocument()
 	if err := doc.ReadFromBytes(rawBody); err != nil {
 		return 0, fmt.Errorf("некорректный XML: %v", err)
 	}
 
-	// Поиск элементов KR (Key Rate) в структуре ответа
 	krElements := doc.FindElements("//diffgram/KeyRate/KR")
 	if len(krElements) == 0 {
 		return 0, errors.New("данные по ставке не найдены в ответе")
 	}
 
-	// Берем последнюю актуальную запись
-	// В ТЗ указано брать 0 индекс, но логичнее взять последний элемент массива, так как он самый свежий.
 	latestKR := krElements[len(krElements)-1]
 
 	rateElement := latestKR.FindElement("./Rate")
@@ -107,7 +101,6 @@ func parseXMLResponse(rawBody []byte) (float64, error) {
 		return 0, errors.New("тег Rate отсутствует в элементе KR")
 	}
 
-	// Конвертация строки в число с плавающей точкой
 	rateStr := rateElement.Text()
 	var rate float64
 	if _, err := fmt.Sscanf(rateStr, "%f", &rate); err != nil {

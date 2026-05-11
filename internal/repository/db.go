@@ -6,7 +6,6 @@ import (
 	"fmt"
 )
 
-// ExecTx выполняет серию запросов внутри одной транзакции
 func ExecTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {

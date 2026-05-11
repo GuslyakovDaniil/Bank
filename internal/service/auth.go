@@ -9,8 +9,6 @@ import (
 	"bank-api/internal/pkg/jwt"
 )
 
-// UserRepository описывает методы, которые нам нужны от слоя базы данных
-// Это позволяет сервису не зависеть от конкретной реализации БД
 type UserRepository interface {
 	Create(ctx context.Context, user *models.User) error
 	GetByEmail(ctx context.Context, email string) (*models.User, error)
@@ -30,12 +28,12 @@ func NewAuthService(repo UserRepository) *AuthService {
 
 // Register — логика регистрации нового пользователя
 func (s *AuthService) Register(ctx context.Context, user *models.User) error {
-	// 1. Валидация входных данных (вызываем метод из моделей)
+	// 1. Валидация входных данных
 	if err := user.Validate(); err != nil {
 		return err
 	}
 
-	// 2. Хеширование пароля (Критерий безопасности: bcrypt)
+	// 2. Хеширование пароля
 	hashedPassword, err := crypto.HashPassword(user.Password)
 	if err != nil {
 		return errors.New("ошибка при обработке пароля")
@@ -43,7 +41,6 @@ func (s *AuthService) Register(ctx context.Context, user *models.User) error {
 	user.PasswordHash = hashedPassword
 
 	// 3. Сохранение в базу данных через репозиторий
-	// Здесь же сработает проверка уникальности email/username на уровне БД
 	return s.repo.Create(ctx, user)
 }
 
@@ -60,7 +57,7 @@ func (s *AuthService) Login(ctx context.Context, email, password string) (string
 		return "", errors.New("неверный email или пароль")
 	}
 
-	// 3. Генерация JWT токена (Критерий: JWT на 24 часа)
+	// 3. Генерация JWT токена
 	token, err := jwt.GenerateToken(user.ID)
 	if err != nil {
 		return "", errors.New("ошибка генерации токена")

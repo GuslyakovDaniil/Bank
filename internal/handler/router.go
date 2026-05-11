@@ -1,13 +1,12 @@
 package handler
 
 import (
-	"bank-api/internal/middleware" // Путь к твоему middleware с JWT
+	"bank-api/internal/middleware"
 	"net/http"
 
 	"github.com/gorilla/mux"
 )
 
-// NewRouter принимает все наши обработчики и возвращает готовый мультиплексор (роутер)
 func NewRouter(authH *AuthHandler, accH *AccountHandler, cardH *CardHandler, credH *CreditHandler) *mux.Router {
 	r := mux.NewRouter()
 
@@ -15,14 +14,12 @@ func NewRouter(authH *AuthHandler, accH *AccountHandler, cardH *CardHandler, cre
 		w.Write([]byte("Bank API запущен! Используйте /api/v1/ эндпойнты."))
 	}).Methods("GET")
 
-	// === ПУБЛИЧНЫЕ МАРШРУТЫ (без токена) ===
 	public := r.PathPrefix("/api/v1").Subrouter()
 	public.HandleFunc("/register", authH.Register).Methods("POST")
 	public.HandleFunc("/login", authH.Login).Methods("POST")
 
-	// === ЗАЩИЩЕННЫЕ МАРШРУТЫ (требуют JWT токен) ===
 	protected := r.PathPrefix("/api/v1").Subrouter()
-	protected.Use(middleware.AuthMiddleware) // Подключаем проверку JWT
+	protected.Use(middleware.AuthMiddleware)
 
 	// Счета
 	protected.HandleFunc("/accounts", accH.CreateAccount).Methods("POST")

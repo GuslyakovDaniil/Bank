@@ -8,23 +8,18 @@ import (
 	"github.com/gorilla/mux"
 )
 
-// 1. Описываем, что должен уметь сервис кредитов
 type CreditService interface {
 	IssueCredit(ctx context.Context, accountID, userID string, amount float64, months int) (string, error)
-	// Добавь сюда GetSchedule, если будешь реализовывать график платежей
 }
 
-// 2. Структура хендлера
 type CreditHandler struct {
 	creditService CreditService
 }
 
-// 3. Конструктор
 func NewCreditHandler(s CreditService) *CreditHandler {
 	return &CreditHandler{creditService: s}
 }
 
-// 4. Метод оформления кредита
 func (h *CreditHandler) IssueCredit(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		AccountID string  `json:"account_id"`
@@ -45,14 +40,13 @@ func (h *CreditHandler) IssueCredit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Вызываем бизнес-логику сервиса (там расчет аннуитета и ЦБ РФ)
+	// Вызываем бизнес-логику сервиса
 	creditID, err := h.creditService.IssueCredit(r.Context(), req.AccountID, userID, req.Amount, req.Months)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	// ОТДАЕМ РЕЗУЛЬТАТ (ID нового кредита)
 	respondJSON(w, http.StatusCreated, map[string]string{
 		"credit_id": creditID,
 		"status":    "approved",
@@ -60,7 +54,6 @@ func (h *CreditHandler) IssueCredit(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Заглушка для графика платежей
 func (h *CreditHandler) GetSchedule(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	creditID := vars["creditId"]

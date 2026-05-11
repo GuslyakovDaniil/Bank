@@ -4,11 +4,10 @@ import (
 	"bank-api/internal/pkg/cbr"
 	"bank-api/internal/pkg/logger"
 	"context"
-	"errors" // Добавлено для обработки ошибок
+	"errors"
 	"math"
 )
 
-// CreditRepository — ОБЯЗАТЕЛЬНО объявляем интерфейс здесь
 type CreditRepository interface {
 	CreateCredit(ctx context.Context, accountID string, amount, rate float64, months int, monthlyPayment float64) (string, error)
 	ApplyPenalties(ctx context.Context) error
@@ -16,10 +15,9 @@ type CreditRepository interface {
 
 type CreditService struct {
 	repo    CreditRepository
-	accRepo AccountRepository // Используем интерфейс из account.go
+	accRepo AccountRepository
 }
 
-// Конструктор теперь принимает два репозитория
 func NewCreditService(repo CreditRepository, accRepo AccountRepository) *CreditService {
 	return &CreditService{
 		repo:    repo,
@@ -28,21 +26,21 @@ func NewCreditService(repo CreditRepository, accRepo AccountRepository) *CreditS
 }
 
 func (s *CreditService) IssueCredit(ctx context.Context, accountID, userID string, amount float64, months int) (string, error) {
-	// 1. Проверка прав (Критерий безопасности)
+	// 1. Проверка прав
 	isOwner, err := s.accRepo.CheckAccountOwnership(ctx, accountID, userID)
 	if err != nil || !isOwner {
 		logger.Log.Warnf("Пользователь %s пытался оформить кредит на чужой счет %s", userID, accountID)
-		return "", errors.New("у вас нет прав на выполнение этой операции") // Исправлено (вместо math.ErrMod)
+		return "", errors.New("у вас нет прав на выполнение этой операции")
 	}
 
-	// 2. Получаем ставку ЦБ РФ (Критерий: Интеграция с ЦБ РФ)
+	// 2. Получаем ставку ЦБ РФ
 	baseRate, err := cbr.GetCentralBankRate()
 	if err != nil {
 		logger.Log.Warn("Не удалось получить ставку ЦБ, используем дефолтную 20%")
 		baseRate = 20.0
 	}
 
-	// 3. Расчет аннуитетного платежа (Критерий: Аннуитет)
+	// 3. Расчет аннуитетного платежа
 	// Формула: P = S * (r * (1+r)^n) / ((1+r)^n - 1)
 	monthlyRate := baseRate / 12 / 100
 	pow := math.Pow(1+monthlyRate, float64(months))

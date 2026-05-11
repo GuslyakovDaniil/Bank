@@ -19,7 +19,6 @@ func NewUserRepository(db *sql.DB) *UserRepositoryImpl {
 	return &UserRepositoryImpl{db: db}
 }
 
-// Create записывает пользователя в БД
 func (r *UserRepositoryImpl) Create(ctx context.Context, user *models.User) error {
 	query := `
 		INSERT INTO users (username, email, password_hash) 
@@ -30,7 +29,6 @@ func (r *UserRepositoryImpl) Create(ctx context.Context, user *models.User) erro
 		Scan(&user.ID, &user.CreatedAt)
 
 	if err != nil {
-		// Обработка ошибки уникальности PostgreSQL (код 23505)
 		if pqErr, ok := err.(*pq.Error); ok && pqErr.Code == "23505" {
 			return ErrUserAlreadyExists
 		}
@@ -39,7 +37,6 @@ func (r *UserRepositoryImpl) Create(ctx context.Context, user *models.User) erro
 	return nil
 }
 
-// GetByEmail ищет пользователя для входа
 func (r *UserRepositoryImpl) GetByEmail(ctx context.Context, email string) (*models.User, error) {
 	query := `SELECT id, username, email, password_hash FROM users WHERE email = $1`
 

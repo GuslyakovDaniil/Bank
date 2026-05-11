@@ -13,7 +13,7 @@ func NewCardRepository(db *sql.DB) *CardRepository {
 	return &CardRepository{db: db}
 }
 
-// 1. Создание карты с PGP шифрованием (Критерий: PGP шифрование в БД)
+// 1. Создание карты с PGP шифрованием
 func (r *CardRepository) CreateCard(ctx context.Context, accountID, cardNumber, hmacNumber, expDate, cvvHash string) error {
 	// pgp_sym_encrypt — встроенная функция расширения pgcrypto в PostgreSQL
 	query := `
@@ -24,10 +24,7 @@ func (r *CardRepository) CreateCard(ctx context.Context, accountID, cardNumber, 
 	return err
 }
 
-// 2. Получение карт с РАСШИФРОВКОЙ (Критерий: Просмотр карт с расшифровкой - 1 балл)
-// ТУТ БЫЛА ОШИБКА (missing method GetCardsByAccount)
 func (r *CardRepository) GetCardsByAccount(ctx context.Context, accountID string) ([]map[string]interface{}, error) {
-	// Мы расшифровываем номер прямо в SQL запросе
 	query := `
 		SELECT 
 			id, 
@@ -46,7 +43,7 @@ func (r *CardRepository) GetCardsByAccount(ctx context.Context, accountID string
 	var cards []map[string]interface{}
 	for rows.Next() {
 		var id, number, exp string
-		var createdAt string // или time.Time
+		var createdAt string
 		if err := rows.Scan(&id, &number, &exp, &createdAt); err != nil {
 			return nil, err
 		}

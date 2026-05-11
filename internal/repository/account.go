@@ -34,7 +34,7 @@ func (r *AccountRepositoryImpl) Deposit(ctx context.Context, accountID string, a
 	return err
 }
 
-// TransferFunds выполняет перевод через транзакцию (Критерий: Управление транзакциями)
+// TransferFunds выполняет перевод через транзакцию
 func (r *AccountRepositoryImpl) TransferFunds(ctx context.Context, fromID, toID string, amount float64) error {
 	return ExecTx(ctx, r.db, func(tx *sql.Tx) error {
 		// 1. Проверяем баланс и списываем (PostgreSQL сам проверит balance >= 0 если добавить CONSTRAINT)

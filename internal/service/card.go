@@ -46,15 +46,14 @@ func (s *CardService) CreateCard(ctx context.Context, accountID, userID string) 
 	// 3. Генерация срока действия (на 5 лет вперед)
 	expDate := time.Now().AddDate(5, 0, 0).Format("01/06")
 
-	// 4. Генерация и хеширование CVV (Критерий: bcrypt)
+	// 4. Генерация и хеширование CVV
 	cvvRaw := generateRandomCVV()
 	cvvHash, err := crypto.HashCVV(cvvRaw)
 	if err != nil {
 		return nil, err
 	}
 
-	// 5. Вычисление HMAC для номера карты (Критерий: HMAC-SHA256)
-	// Используется для поиска карты в БД без расшифровки всех записей
+	// 5. Вычисление HMAC для номера карты
 	hmacNumber := crypto.ComputeHMAC(cardNumber, "SECRET_HMAC_KEY")
 
 	// 6. Сохранение в БД (Шифрование PGP происходит на уровне SQL-запроса в репозитории)
@@ -89,7 +88,7 @@ func generateLuhnNumber() string {
 	sum := 0
 	for i := 0; i < len(res); i++ {
 		digit, _ := strconv.Atoi(string(res[i]))
-		if i%2 == 0 { // Удвоение каждой четной позиции (0, 2, 4...)
+		if i%2 == 0 {
 			digit *= 2
 			if digit > 9 {
 				digit -= 9

@@ -10,7 +10,6 @@ import (
 	"github.com/gorilla/mux"
 )
 
-// 1. Описываем, что должен уметь сервис счетов
 type AccountService interface {
 	CreateAccount(ctx context.Context, userID string) (string, error)
 	CheckAccountOwnership(ctx context.Context, accountID, userID string) (bool, error)
@@ -20,17 +19,14 @@ type AccountService interface {
 	GetAnalytics(ctx context.Context, accountID string) (map[string]interface{}, error)
 }
 
-// 2. Структура хендлера
 type AccountHandler struct {
 	accountService AccountService
 }
 
-// 3. Конструктор (теперь main.go его увидит)
 func NewAccountHandler(s AccountService) *AccountHandler {
 	return &AccountHandler{accountService: s}
 }
 
-// 4. Методы обработки запросов
 func (h *AccountHandler) CreateAccount(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value("userID").(string)
 	id, err := h.accountService.CreateAccount(r.Context(), userID)
@@ -50,7 +46,6 @@ func (h *AccountHandler) Transfer(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value("userID").(string)
 
-	// Проверка прав доступа
 	isOwner, _ := h.accountService.CheckAccountOwnership(r.Context(), req.FromAccountID, userID)
 	if !isOwner {
 		respondError(w, http.StatusForbidden, "Это не ваш счет")
@@ -77,6 +72,5 @@ func (h *AccountHandler) PredictBalance(w http.ResponseWriter, r *http.Request) 
 	respondJSON(w, http.StatusOK, map[string]float64{"predicted_balance": prediction})
 }
 
-// Добавляем пустые заглушки для остальных методов, чтобы роутер не ругался
 func (h *AccountHandler) Deposit(w http.ResponseWriter, r *http.Request)      {}
 func (h *AccountHandler) GetAnalytics(w http.ResponseWriter, r *http.Request) {}

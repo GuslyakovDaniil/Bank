@@ -23,7 +23,7 @@ func NewCardHandler(s CardService) *CardHandler {
 	return &CardHandler{cardService: s}
 }
 
-// 4. Метод создания карты (ЭТОТ КОД ТЕБЕ НУЖЕН)
+// 4. Метод создания карты
 func (h *CardHandler) CreateCard(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		AccountID string `json:"account_id"`
@@ -50,7 +50,6 @@ func (h *CardHandler) CreateCard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ОТПРАВЛЯЕМ ДАННЫЕ КАРТЫ В ОТВЕТЕ
 	respondJSON(w, http.StatusOK, cardData)
 }
 

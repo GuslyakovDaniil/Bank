@@ -11,6 +11,6 @@ var Log *logrus.Logger
 func Init() {
 	Log = logrus.New()
 	Log.SetOutput(os.Stdout)
-	Log.SetFormatter(&logrus.JSONFormatter{}) // JSON формат для production
+	Log.SetFormatter(&logrus.JSONFormatter{})
 	Log.SetLevel(logrus.InfoLevel)
 }

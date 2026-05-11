@@ -56,10 +56,9 @@ func (s *AccountService) Transfer(ctx context.Context, fromID, toID string, amou
 	// 2. Логирование успеха
 	logger.Log.Infof("Успешный перевод: %f с %s на %s", amount, fromID, toID)
 
-	// 3. Отправка Email-уведомления (Критерий: Интеграция с SMTP)
+	// 3. Отправка Email-уведомления
 	recipientEmail, err := s.repo.GetEmailByAccountID(ctx, toID)
 	if err == nil && recipientEmail != "" {
-		// Отправляем асинхронно, чтобы не задерживать ответ API
 		go func() {
 			if err := smtp.SendPaymentEmail(recipientEmail, amount); err != nil {
 				logger.Log.Errorf("Ошибка отправки email: %v", err)
@@ -90,19 +89,16 @@ func (s *AccountService) GetAnalytics(ctx context.Context, accountID string) (ma
 	}, nil
 }
 
-// PredictBalance прогнозирует остаток на счете через N дней (учитывая кредиты)
 func (s *AccountService) PredictBalance(ctx context.Context, accountID string, days int) (float64, error) {
 	if days < 0 || days > 365 {
 		return 0, errors.New("прогноз доступен на период от 0 до 365 дней")
 	}
 
-	// 1. Получаем текущий баланс
 	currentBalance, err := s.repo.GetBalance(ctx, accountID)
 	if err != nil {
 		return 0, err
 	}
 
-	// 2. Получаем сумму запланированных платежей (например, по кредитам) на этот период
 	plannedExpenses, err := s.repo.GetPlannedPayments(ctx, accountID, days)
 	if err != nil {
 		return 0, err
@@ -114,7 +110,6 @@ func (s *AccountService) PredictBalance(ctx context.Context, accountID string, d
 	return prediction, nil
 }
 
-// Deposit пополняет баланс счета
 func (s *AccountService) Deposit(ctx context.Context, accountID string, amount float64) error {
 	if amount <= 0 {
 		return errors.New("сумма пополнения должна быть больше нуля")

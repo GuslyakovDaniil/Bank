@@ -6,7 +6,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var SecretKey = []byte("super_secret_jwt_key_123") // В проде брать из os.Getenv("JWT_SECRET")
+var SecretKey = []byte("super_secret_jwt_key_123")
 
 // GenerateToken генерирует JWT на 24 часа
 func GenerateToken(userID string) (string, error) {

@@ -7,23 +7,19 @@ import (
 	"net/http"
 )
 
-// 1. Обязательно объявляем интерфейс (чего хендлер ждет от сервиса)
 type AuthService interface {
 	Register(ctx context.Context, user *models.User) error
 	Login(ctx context.Context, email, password string) (string, error)
 }
 
-// 2. Объявляем структуру хендлера
 type AuthHandler struct {
 	authService AuthService
 }
 
-// 3. Конструктор
 func NewAuthHandler(s AuthService) *AuthHandler {
 	return &AuthHandler{authService: s}
 }
 
-// 4. Вспомогательные функции (они нужны всем хендлерам в этой папке)
 func respondJSON(w http.ResponseWriter, status int, payload interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -34,7 +30,6 @@ func respondError(w http.ResponseWriter, status int, message string) {
 	respondJSON(w, status, map[string]string{"error": message})
 }
 
-// 5. Сами эндпоинты
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var user models.User
 	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
